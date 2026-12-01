@@ -1,0 +1,3 @@
+---
+title: Disconnected Architecture
+---

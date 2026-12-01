@@ -7,7 +7,7 @@
 // detected by their canonical URL, so the script can run every week without duplicates.
 import fs from "node:fs";
 import path from "node:path";
-import { parseCourse, slugify } from "./parse-course.mjs";
+import { loadCourses } from "./content.mjs";
 
 const args = process.argv.slice(2);
 const count = Number(args[args.indexOf("--count") + 1]) || 7;
@@ -31,16 +31,11 @@ const tagsFor = (track, grade, course) => [...(course === "vbnet" ? ["dotnet", "
 // Every lesson with its URL and the course's High-priority questions.
 function lessons() {
   const out = [];
-  for (const f of fs.readdirSync("content/courses").filter((f) => f.endsWith(".md")).sort()) {
-    const c = parseCourse(fs.readFileSync(path.join("content/courses", f), "utf8"), f);
+  for (const c of loadCourses("content/courses")) {
     const top = c.questions.filter((q) => q.priority === "High");
     const all = c.modules.flatMap((m) => m.lessons);
-    const used = new Set();
     const items = all.map((l, i) => {
-      let slug = slugify(l.title);
-      while (used.has(slug)) slug += "-2";
-      used.add(slug);
-      return { ...l, slug, index: i, total: all.length, course: c.meta, url: `${SITE}/courses/${c.meta.slug}/lessons/${slug}`, top };
+      return { ...l, index: i, total: all.length, course: c.meta, url: `${SITE}/courses/${c.meta.slug}/lessons/${l.slug}`, top };
     });
     items.forEach((l, i) => out.push({ ...l, next: items[i + 1] }));
   }

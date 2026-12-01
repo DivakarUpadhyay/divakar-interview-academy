@@ -1,4 +1,4 @@
-// Builds data/academy.db (SQLite) from the Markdown course files in content/.
+// Builds data/academy.db (SQLite) from the course folders in content/courses (layout: scripts/content.mjs).
 // Markdown is rendered to HTML here (with syntax highlighting) so pages and the API only read rows.
 // Run: node scripts/build-db.mjs
 import fs from "node:fs";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { Marked } from "marked";
 import hljs from "highlight.js";
-import { parseCourse, slugify } from "./parse-course.mjs";
+import { loadCourses } from "./content.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentDir = path.join(root, "content");
@@ -60,8 +60,7 @@ function answerHtml(markdown) {
 const plain = (s) => (s || "").replace(/[#>*_`|]/g, " ").replace(/\s+/g, " ").trim();
 
 const tracks = JSON.parse(fs.readFileSync(path.join(contentDir, "tracks.json"), "utf8"));
-const files = fs.readdirSync(path.join(contentDir, "courses")).filter((f) => f.endsWith(".md")).sort();
-const courses = files.map((f) => parseCourse(fs.readFileSync(path.join(contentDir, "courses", f), "utf8"), f));
+const courses = loadCourses(path.join(contentDir, "courses"));
 
 const trackIndex = new Map(tracks.map((t, i) => [t.slug, i]));
 const seen = new Set();
@@ -133,15 +132,11 @@ db.transaction(() => {
     insSearch.run("course", m.slug, "", m.title, plain(`${m.summary} ${c.overview} ${c.versions} ${c.lifecycle} ${c.tools}`));
 
     let seq = 0;
-    const lessonSlugs = new Set();
     c.modules.forEach((mod, mi) => {
       const moduleId = insModule.run(courseId, mi + 1, mod.title).lastInsertRowid;
       for (const l of mod.lessons) {
-        let slug = slugify(l.title);
-        while (lessonSlugs.has(slug)) slug += "-2";
-        lessonSlugs.add(slug);
-        insLesson.run(courseId, moduleId, ++seq, slug, l.title, l.grade, l.priority, md(l.body));
-        insSearch.run("lesson", m.slug, slug, l.title, plain(l.body));
+        insLesson.run(courseId, moduleId, ++seq, l.slug, l.title, l.grade, l.priority, md(l.body));
+        insSearch.run("lesson", m.slug, l.slug, l.title, plain(l.body));
         stats.lessons++;
       }
     });

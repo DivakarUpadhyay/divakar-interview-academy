@@ -3,7 +3,7 @@
 // Usage: node scripts/devto-series.mjs [--dry-run]
 import fs from "node:fs";
 import path from "node:path";
-import { parseCourse } from "./parse-course.mjs";
+import { loadCourses } from "./content.mjs";
 
 // Keep in sync with SERIES in devto-drafts.mjs.
 const SERIES = {
@@ -18,8 +18,7 @@ const KEY = process.env.DEVTO_API_KEY ?? env.match(/^DEVTO_API_KEY=(.+)$/m)?.[1]
 if (!KEY) throw new Error("DEVTO_API_KEY missing: put it in .env.devto.local");
 const headers = { "api-key": KEY, "content-type": "application/json", accept: "application/vnd.forem.api-v1+json", "user-agent": "devladder-series" };
 
-const trackOf = new Map(fs.readdirSync("content/courses").filter((f) => f.endsWith(".md"))
-  .map((f) => parseCourse(fs.readFileSync(path.join("content/courses", f), "utf8"), f).meta).map((m) => [m.slug, m.track]));
+const trackOf = new Map(loadCourses("content/courses").map((c) => [c.meta.slug, c.meta.track]));
 
 const posts = await (await fetch("https://dev.to/api/articles/me/all?per_page=1000", { headers })).json();
 for (const a of posts) {

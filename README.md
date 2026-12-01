@@ -27,7 +27,7 @@ one-page cheat sheet.
 
 ## How the site is built
 
-Next.js (static export) with content written in Markdown (`content/courses/*.md`) and compiled into SQLite at build time
+Next.js (static export) with content written in Markdown (one folder per course, module and lesson under `content/courses/`, see `content/README.md`) and compiled into SQLite at build time
 (`scripts/build-db.mjs`), hosted on Cloudflare Pages. `npm run dev` runs it locally.
 
 Built by Divakar Upadhyay. Feedback and corrections are welcome through the [contact page](https://devladder.pages.dev/contact).
