@@ -32,7 +32,7 @@ Every frontend framework interview (jQuery, Angular, React, Vue) starts with Jav
 | ES2018 | 2018 | Object rest/spread, async iteration, `Promise.finally`, regex named groups |
 | ES2019 | 2019 | `Array.flat/flatMap`, `Object.fromEntries`, optional catch binding |
 | ES2020 | 2020 | **Optional chaining `?.`**, **nullish coalescing `??`**, `BigInt`, `Promise.allSettled`, dynamic `import()`, `globalThis` |
-| ES2021 | 2021 | `String.replaceAll`, `Promise.any`, logical assignment `??=` `||=` `&&=`, numeric separators `1_000` |
+| ES2021 | 2021 | `String.replaceAll`, `Promise.any`, logical assignment `??=` `\|\|=` `&&=`, numeric separators `1_000` |
 | ES2022 | 2022 | Class fields and `#private`, top-level `await`, `.at()`, `Object.hasOwn`, error `cause` |
 | ES2023 | 2023 | `toSorted/toReversed/toSpliced/with` (non-mutating), `findLast` |
 | ES2024 | 2024 | `Object.groupBy`/`Map.groupBy`, `Promise.withResolvers`, resizable ArrayBuffer |

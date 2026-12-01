@@ -91,6 +91,36 @@ test("every course has the required sections and enough content", () => {
   }
 });
 
+// A "|" inside a table cell (even inside `code`) starts a new column unless written as "\|".
+function brokenTableRows(markdown) {
+  const cells = (l) => l.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/).length;
+  const isRule = (l) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(l);
+  const lines = markdown.split("\n");
+  const bad = [];
+  let fence = false, header = 0;
+  lines.forEach((l, i) => {
+    if (/^\s*(```|~~~)/.test(l)) fence = !fence;
+    if (fence || !/^\s*\|/.test(l)) { header = 0; return; }
+    if (lines[i + 1] && isRule(lines[i + 1]) && !header) { header = cells(l); return; }
+    if (header && !isRule(l) && cells(l) !== header) bad.push(l.trim().slice(0, 120));
+  });
+  return bad;
+}
+
+test("every table row has as many cells as its header", () => {
+  assert.deepEqual(brokenTableRows("| a | b |\n|---|---|\n| `x\\|y` | z |"), []);
+  assert.equal(brokenTableRows("| a | b |\n|---|---|\n| `x|y` | z |").length, 1);
+  const problems = [];
+  for (const c of courses) {
+    const parts = [["overview", c.overview], ["versions", c.versions], ["lifecycle", c.lifecycle], ["tools", c.tools],
+      ...c.modules.flatMap((m) => m.lessons.map((l) => [`${m.folder}/${l.folder}`, l.body])),
+      ...c.questions.map((q) => [`interview: ${q.question.slice(0, 50)}`, q.answer]),
+      ...c.cheats.map((s) => [`cheatsheet: ${s.title}`, s.body])];
+    for (const [where, md] of parts) for (const row of brokenTableRows(md || "")) problems.push(`${c.file} ${where}: ${row}`);
+  }
+  assert.deepEqual(problems, [], `Escape "|" inside table cells as "\\|":\n${problems.join("\n")}`);
+});
+
 test("database matches the content folders", () => {
   const db = new Database(dbPath, { readonly: true });
   const n = (sql) => db.prepare(sql).get().n;

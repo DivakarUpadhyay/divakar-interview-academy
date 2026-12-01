@@ -12,7 +12,7 @@ priority: High
 | Code | `try/catch` in event handlers |
 | Page | `Page_Error` → `Server.GetLastError()`, `Server.ClearError()` |
 | Application | `Application_Error` in Global.asax: log everything unhandled |
-| Configuration | `<customErrors mode="On|RemoteOnly" defaultRedirect="~/Error.aspx">` + `<httpErrors>` in IIS |
+| Configuration | `<customErrors mode="On\|RemoteOnly" defaultRedirect="~/Error.aspx">` + `<httpErrors>` in IIS |
 | Tools | ELMAH (logs + viewer at `/elmah.axd`), log4net/NLog |
 
 **MVC 5:**

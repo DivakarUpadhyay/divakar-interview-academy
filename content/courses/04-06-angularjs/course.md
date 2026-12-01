@@ -23,7 +23,7 @@ Core building blocks:
 | **Controller** | Sets up `$scope` state and behaviour for a view |
 | **$scope** | The model object that binds controller and view |
 | **Directives** | Extend HTML: `ng-model`, `ng-repeat`, `ng-if`, custom directives |
-| **Expressions / interpolation** | `{{ order.total | currency }}` |
+| **Expressions / interpolation** | `{{ order.total \| currency }}` |
 | **Filters** | Format/transform data in views |
 | **Services** (service, factory, provider, value, constant) | Shared logic and data (singletons) |
 | **Dependency injection** | Injector supplies `$http`, `$scope`, custom services |
