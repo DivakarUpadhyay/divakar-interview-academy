@@ -32,6 +32,9 @@ jobs:
           cache: npm
       - if: env.HAS_TOKEN == 'true'
         run: npm ci
+      - name: Check content (stops the deploy if any lesson is broken)
+        if: env.HAS_TOKEN == 'true'
+        run: npm test
       - if: env.HAS_TOKEN == 'true'
         run: npm run build
       - name: Upload to Cloudflare Pages

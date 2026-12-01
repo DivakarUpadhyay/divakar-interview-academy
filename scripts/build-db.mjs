@@ -8,6 +8,7 @@ import Database from "better-sqlite3";
 import { Marked } from "marked";
 import hljs from "highlight.js";
 import { loadCourses } from "./content.mjs";
+import { prepareLessonImages } from "./images.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentDir = path.join(root, "content");
@@ -18,6 +19,11 @@ const LANG_ALIAS = {
   yml: "yaml", js: "javascript", ts: "typescript", html: "xml", vue: "xml", razor: "xml", cshtml: "xml", sol: "javascript", solidity: "javascript", vb: "vbnet", "vb.net": "vbnet", aspx: "xml", ascx: "xml", kusto: "sql", kql: "sql", gherkin: "gherkin", mermaid: "plaintext", pascal: "delphi",
 };
 
+const publicDir = path.join(root, "public");
+const LESSON_IMAGES = "/lesson-images"; // generated from content/**/images, not committed
+fs.rmSync(path.join(publicDir, LESSON_IMAGES), { recursive: true, force: true });
+const imageSizes = new Map(); // public URL -> { w, h }
+
 const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const marked = new Marked({
@@ -25,12 +31,20 @@ const marked = new Marked({
   renderer: {
     code({ text, lang }) {
       const raw = (lang || "").trim().toLowerCase();
+      // Diagrams: drawn in the browser by MermaidHandler; the source stays readable if scripts are off.
+      if (raw === "mermaid") return `<div class="diagram"><pre class="mermaid">${escapeHtml(text)}</pre></div>\n`;
       const language = LANG_ALIAS[raw] || raw;
       const html = language && hljs.getLanguage(language)
         ? hljs.highlight(text, { language, ignoreIllegals: true }).value
         : escapeHtml(text);
       const label = raw ? `<span class="code-lang">${escapeHtml(raw)}</span>` : "";
       return `<div class="code-block">${label}<button class="copy-btn" type="button" data-copy>Copy</button><pre><code class="hljs">${html}</code></pre></div>\n`;
+    },
+    image({ href, title, text }) {
+      const size = imageSizes.get(href);
+      const dims = size ? ` width="${size.w}" height="${size.h}"` : "";
+      const img = `<img src="${escapeHtml(href)}" alt="${escapeHtml(text || "")}"${title ? ` title="${escapeHtml(title)}"` : ""}${dims} loading="lazy" decoding="async">`;
+      return href.startsWith(`${LESSON_IMAGES}/`) ? `<a class="shot" href="${escapeHtml(href)}" target="_blank" rel="noopener">${img}</a>` : img;
     },
     table(token) {
       const cell = (c) => this.parser.parseInline(c.tokens);
@@ -135,7 +149,9 @@ db.transaction(() => {
     c.modules.forEach((mod, mi) => {
       const moduleId = insModule.run(courseId, mi + 1, mod.title).lastInsertRowid;
       for (const l of mod.lessons) {
-        insLesson.run(courseId, moduleId, ++seq, l.slug, l.title, l.grade, l.priority, md(l.body));
+        const imgs = prepareLessonImages({ lessonDir: l.dir, where: `${c.file}/${mod.folder}/${l.folder}/lesson.md`, publicDir, urlBase: `${LESSON_IMAGES}/${m.slug}/${l.slug}` });
+        for (const [k, v] of imgs.sizes) if (v) imageSizes.set(k, v);
+        insLesson.run(courseId, moduleId, ++seq, l.slug, l.title, l.grade, l.priority, md(imgs.rewrite(l.body)));
         insSearch.run("lesson", m.slug, l.slug, l.title, plain(l.body));
         stats.lessons++;
       }

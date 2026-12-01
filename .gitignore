@@ -26,3 +26,6 @@ __pycache__/
 /products/
 
 .wrangler/
+
+# Lesson screenshots copied from content/**/images at build time
+public/lesson-images/

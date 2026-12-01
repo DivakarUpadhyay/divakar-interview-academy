@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 import SiteNav from "@/components/SiteNav";
 import CopyHandler from "@/components/CopyHandler";
+import MermaidHandler from "@/components/MermaidHandler";
 import { getCourses, getTracks } from "@/lib/db";
 import { buildMenu } from "@/lib/menu";
 import { SITE_NAME, SITE_URL, jsonLd } from "@/lib/seo";
@@ -43,7 +44,8 @@ const siteJsonLd = [
   { "@context": "https://schema.org", "@type": "EducationalOrganization", name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icon.svg` },
 ];
 
-const themeScript = `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`;
+// Light for everyone unless the visitor picked dark with the theme button ("theme" = old key that followed the OS setting).
+const themeScript = `try{localStorage.removeItem("theme");if(localStorage.getItem("theme-choice")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const menu = buildMenu(getTracks(), getCourses());
@@ -108,6 +110,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
         <CopyHandler />
+        <MermaidHandler />
         <GtmHead />
       </body>
     </html>

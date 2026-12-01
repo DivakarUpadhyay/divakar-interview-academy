@@ -60,9 +60,8 @@ export default function SiteNav({ menu }: { menu: MenuTrack[] }) {
 
   const toggleTheme = () => {
     const root = document.documentElement;
-    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = dark ? "light" : "dark";
-    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme-choice", root.dataset.theme); } catch {}
   };
   const isActive = (href: string) => path === href || path.startsWith(href + "/");
   const trackActive = (t: MenuTrack) => t.groups.some((g) => g.links.some((l) => isActive(l.href)));

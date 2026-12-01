@@ -26,14 +26,7 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0e1117; --surface: #161b24; --surface-2: #1d2430; --text: #e6e9ef; --muted: #9aa4b5; --border: #2a3342;
-    --accent: #7c9cff; --accent-soft: #1f2a4a; --high: #ff8787; --high-soft: #3b1d1d; --medium: #ffc078; --medium-soft: #3a2a12;
-    --low: #69db7c; --low-soft: #15301d; --code-bg: #0a0d14; --tip-bg: #132235; --tip-border: #339af0;
-    --shadow: 0 1px 2px rgb(0 0 0 / 40%); --must-bg: #2e2612; --menu-bg: #121a2b; --menu-hover: #24324f; --menu-text: #c5cee0; color-scheme: dark;
-  }
-}
+/* One look for every visitor (normal or private window, any OS setting); dark only when chosen with the theme button. */
 :root[data-theme="dark"] {
   --bg: #0e1117; --surface: #161b24; --surface-2: #1d2430; --text: #e6e9ef; --muted: #9aa4b5; --border: #2a3342;
   --accent: #7c9cff; --accent-soft: #1f2a4a; --high: #ff8787; --high-soft: #3b1d1d; --medium: #ffc078; --medium-soft: #3a2a12;
@@ -220,6 +213,14 @@ details.panel > .panel-body { padding: 0 18px 16px; }
 
 /* prose */
 .prose { overflow-wrap: anywhere; }
+/* Lesson screenshots and diagrams */
+.prose img { display: block; max-width: 100%; height: auto; margin: 14px auto; border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); }
+.prose a.shot { display: block; }
+.prose .diagram, .prose .diagram-svg { margin: 16px 0; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; text-align: center; }
+.prose .diagram .diagram-svg { margin: 0; padding: 0; border: 0; }
+.prose .diagram-svg svg { max-width: 100%; height: auto; }
+.prose pre.mermaid { margin: 0; text-align: left; white-space: pre; font-size: 13px; color: var(--muted); }
+.prose pre.mermaid:not(.diagram-error) { min-height: 120px; color: transparent; }
 .prose ul, .prose ol { padding-left: 1.4em; }
 .prose li { margin: .25em 0; }
 .prose blockquote { margin: 1em 0; padding: 10px 14px; background: var(--tip-bg); border-left: 4px solid var(--tip-border); border-radius: 8px; }

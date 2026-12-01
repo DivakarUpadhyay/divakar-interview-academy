@@ -7,6 +7,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import Database from "better-sqlite3";
 import { loadCourse, loadCourses, splitHeadings, LEVELS, GRADES, PRIORITIES } from "../scripts/content.mjs";
+import { imageSize, prepareLessonImages } from "../scripts/images.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const coursesDir = path.join(root, "content", "courses");
@@ -56,6 +57,25 @@ test("loader rejects bad content with the file name", () => {
   assert.throws(() => loadCourse(tempCourse({ ...base, "01-m/02-b/lesson.md": "---\ntitle: B\ngrade: Basic\npriority: High\n---\n" })), /empty lesson/);
   assert.throws(() => loadCourse(tempCourse({ ...base, "01-m/02-b/lesson.md": "---\ntitle: B\ngrade: Basic\n---\nx" })), /priority/);
   assert.throws(() => splitHeadings("## a\n```\nopen", "##", "f.md"), /unclosed code fence/);
+});
+
+test("lesson images are copied, linked and sized; missing or huge images fail", () => {
+  // 3x2 PNG header
+  const png = Buffer.from("89504e470d0a1a0a0000000d49484452000000030000000208060000000000000000", "hex");
+  assert.deepEqual(imageSize(png, ".png"), { w: 3, h: 2 });
+  assert.deepEqual(imageSize(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">'), ".svg"), { w: 640, h: 480 });
+  const dir = tempCourse({ "lesson.md": "x" });
+  fs.mkdirSync(path.join(dir, "images"));
+  fs.writeFileSync(path.join(dir, "images", "step-01.png"), png);
+  const pub = fs.mkdtempSync(path.join(os.tmpdir(), "dl-pub-"));
+  const { rewrite, sizes } = prepareLessonImages({ lessonDir: dir, where: "t", publicDir: pub, urlBase: "/lesson-images/c/l" });
+  assert.equal(rewrite("![Step 1](images/step-01.png) and ![x](./images/step-01.png)"),
+    "![Step 1](/lesson-images/c/l/step-01.png) and ![x](/lesson-images/c/l/step-01.png)");
+  assert.ok(fs.existsSync(path.join(pub, "lesson-images", "c", "l", "step-01.png")));
+  assert.deepEqual(sizes.get("/lesson-images/c/l/step-01.png"), { w: 3, h: 2 });
+  assert.throws(() => rewrite("![a](images/missing.png)"), /does not exist/);
+  fs.writeFileSync(path.join(dir, "images", "big.png"), Buffer.alloc(2 * 1024 * 1024));
+  assert.throws(() => prepareLessonImages({ lessonDir: dir, where: "t", publicDir: pub, urlBase: "/x" }), /max 1 MB/);
 });
 
 test("every course has the required sections and enough content", () => {

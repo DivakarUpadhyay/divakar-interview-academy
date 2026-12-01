@@ -19,10 +19,24 @@ priority: High
 
 ```mermaid
 classDiagram
-    class ParkingLot { +Park(Vehicle) Ticket +Unpark(Ticket) Receipt }
-    class Floor { +FindSpot(VehicleType) Spot }
-    class Spot { +SpotType Type +bool IsFree +Occupy(Vehicle) +Release() }
-    class Vehicle { <<abstract>> +string Number +VehicleType Type }
+    class ParkingLot {
+        +Park(Vehicle v) Ticket
+        +Unpark(Ticket t) Receipt
+    }
+    class Floor {
+        +FindSpot(VehicleType type) Spot
+    }
+    class Spot {
+        +SpotType Type
+        +bool IsFree
+        +Occupy(Vehicle v) void
+        +Release() void
+    }
+    class Vehicle {
+        <<abstract>>
+        +string Number
+        +VehicleType Type
+    }
     ParkingLot "1" *-- "*" Floor
     Floor "1" *-- "*" Spot
     Vehicle <|-- Car
